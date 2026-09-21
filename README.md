@@ -1,12 +1,30 @@
 # 多智能体开发平台
 
-项目正在实施 CODI-71（工程初始化与基础服务搭建）。产品与技术基线见 [docs/README.md](docs/README.md)。
+面向多智能体编排、任务执行和资源管理的全栈平台。当前按 CODI-69～80 的实施计划推进，工程基线和阶段证据见 [`docs/`](docs/)。
+
+## 当前进度
+
+- CODI-69：需求、架构和协作边界已确定。
+- CODI-70：本地开发环境与基础工具链已验证。
+- CODI-71：工程初始化与基础服务搭建进行中。
+- 后端：FastAPI + SQLAlchemy + Alembic，已提供存活和就绪探针。
+- 前端：React + TypeScript + Vite 骨架已完成；Web 工作台阶段迁移到 Next.js。
+- 数据库：PostgreSQL 18 + pgvector，Docker Compose 配置已固定。
+
+## 技术栈
+
+| 层次 | 当前方案 | 后续方向 |
+| --- | --- | --- |
+| Web | React、TypeScript、Vite | Next.js |
+| API | FastAPI、Pydantic | 持续演进 |
+| 数据 | PostgreSQL 18、pgvector | Alembic 迁移 |
+| 工程 | npm、pytest、ruff、Docker Compose | CI/CD |
 
 ## 本地要求
 
 - Node.js 24、npm 11
 - Python 3.13
-- PostgreSQL 与 pgvector（第 14 步接入；当前尚未完成数据库迁移）
+- Docker Desktop
 
 ## 首次安装
 
@@ -21,18 +39,16 @@ Pop-Location
 npm install --prefix frontend --cache .npm-cache
 ```
 
-## 数据库
-
-Docker Desktop 启动后，在项目根目录运行：
+## 启动数据库
 
 ```powershell
 docker compose -f deploy/compose.yaml up -d database
 backend/.venv/Scripts/python.exe -m alembic -c backend/alembic.ini upgrade head
 ```
 
-数据库镜像固定为 `pgvector/pgvector:0.8.6-pg18-bookworm`。迁移框架已准备好，首个业务迁移将在关键实体教学练习完成后生成。
+数据库镜像为 `pgvector/pgvector:0.8.6-pg18-bookworm`。首个业务迁移将在关键实体教学练习完成后生成。
 
-## 启动
+## 启动服务
 
 后端：
 
@@ -46,7 +62,7 @@ backend/.venv/Scripts/python.exe -m uvicorn app.main:app --app-dir backend --rel
 npm run dev:frontend
 ```
 
-当前 React + Vite 骨架访问 `http://127.0.0.1:5173`，Vite 会把 `/api` 转发到 `http://127.0.0.1:8000`。后续 Web 工作台阶段迁移到 Next.js。
+访问 `http://127.0.0.1:5173`。Vite 会把 `/api` 请求转发到 `http://127.0.0.1:8000`。
 
 ## 检查
 
@@ -58,4 +74,14 @@ npm run test:frontend
 npm run build:frontend
 ```
 
-当前可验证 `GET /api/health/live`。`GET /api/health/ready` 会实际检查 PostgreSQL；数据库未启动时按契约返回 503。登录、资源所有权和任务列表将在第 14～17 步实现。
+当前可验证 `GET /api/health/live`；`GET /api/health/ready` 会实际检查 PostgreSQL，数据库未启动时按契约返回 503。
+
+## 项目文档
+
+- [需求与产品边界](docs/requirements.md)
+- [系统架构](docs/architecture.md)
+- [协作方式](docs/collaboration.md)
+- [阶段证据](docs/evidence/)
+- [学习练习](docs/learning/)
+
+项目约定是：重复性的工程工作由助手完成，核心代码由开发者在讲解和审阅中完成。详细规则见 [`AGENTS.md`](AGENTS.md)。

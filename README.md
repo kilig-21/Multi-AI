@@ -1,23 +1,22 @@
 # 多智能体开发平台
 
-面向多智能体编排、任务执行和资源管理的全栈平台。当前按 CODI-69～80 的实施计划推进，工程基线和阶段证据见 [`docs/`](docs/)。
+先实现一个能在本地工作区查资料、操作工具和验证结果的单 Agent，再复用内核交付一个四角色协作开发工作台。产品范围、技术栈、Multica 阶段和验收条件见 [本地 Agent 与多智能体协作开发路线](docs/agent-roadmap.md)。
 
 ## 当前进度
 
-- CODI-69：需求、架构和协作边界已确定。
-- CODI-70：本地开发环境与基础工具链已验证。
-- CODI-71：工程初始化与基础服务搭建进行中。
+- CODI-69、CODI-70 保存原需求范围与架构设计的验收记录。
+- 从 CODI-71 的本地工程基线接入新路线，随后在 CODI-72 手写单 Agent 循环。
 - 后端：FastAPI + SQLAlchemy + Alembic，已提供存活和就绪探针。
-- 前端：React + TypeScript + Vite 骨架已完成；Web 工作台阶段迁移到 Next.js。
+- 前端：React + TypeScript + Vite 骨架已完成，计划用于本地工作台。
 - 数据库：PostgreSQL 18 + pgvector，Docker Compose 配置已固定。
 
 ## 技术栈
 
 | 层次 | 当前方案 | 后续方向 |
 | --- | --- | --- |
-| Web | React、TypeScript、Vite | Next.js |
+| Web | React、TypeScript、Vite | 本地工作台 |
 | API | FastAPI、Pydantic | 持续演进 |
-| 数据 | PostgreSQL 18、pgvector | Alembic 迁移 |
+| 数据 | PostgreSQL 18、pgvector | 文档索引和向量检索，单机运行状态采用 SQLite |
 | 工程 | npm、pytest、ruff、Docker Compose | CI/CD |
 
 ## 本地要求
@@ -42,11 +41,11 @@ npm install --prefix frontend --cache .npm-cache
 ## 启动数据库
 
 ```powershell
-docker compose -f deploy/compose.yaml up -d database
+docker compose --env-file .env -f deploy/compose.yaml up -d database
 backend/.venv/Scripts/python.exe -m alembic -c backend/alembic.ini upgrade head
 ```
 
-数据库镜像为 `pgvector/pgvector:0.8.6-pg18-bookworm`。首个业务迁移将在关键实体教学练习完成后生成。
+数据库镜像为 `pgvector/pgvector:0.8.6-pg18-bookworm`。PostgreSQL 用于后续 RAG 阶段，单 Agent 起步练习可以独立运行。
 
 ## 启动服务
 
@@ -78,9 +77,8 @@ npm run build:frontend
 
 ## 项目文档
 
-- [需求与产品边界](docs/requirements.md)
-- [系统架构](docs/architecture.md)
-- [协作方式](docs/collaboration.md)
+- [当前开发路线](docs/agent-roadmap.md)
+- [旧版设计与历史资料索引](docs/README.md)
 - [阶段证据](docs/evidence/)
 - [学习练习](docs/learning/)
 

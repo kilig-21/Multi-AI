@@ -79,3 +79,36 @@ Docker/PostgreSQL 可用性影响真实数据库迁移和联调验收；工程�
 - 文档、协作分工和 Multica CODI-70～80 的技术栈说明已同步为 React；后续 Web 工作台任务明确迁移 Next.js。
 
 依据：[开发基线](../README.md)、[架构](../architecture.md)、[数据模型](../data-model.md)、[API 契约](../api-contract.md)、[总方案](../../多智能体平台实施方案.md)。
+
+## 01.1 与 01.2 验收记录（2026-12-04）
+
+### 环境复现（CODI-235）
+
+- 统一使用 `backend/.venv`（Python 3.13.14），六个核心依赖导入验证通过；根目录重复的 `.venv` 已删除，PyCharm 解释器切至 `backend/.venv`。
+- `docker compose --env-file .env -f deploy/compose.yaml up -d database` 启动数据库，`ps` 显示 `healthy`。
+- Uvicorn 实际启动；`GET /api/health/live` 返回 200 且 `execution_mode=mock`；`GET /api/health/ready` 返回 200。
+- 失败路径：停止 database 后 `ready` 返回 503 `DATABASE_UNAVAILABLE`；恢复数据库后重新返回 200。
+- `ruff check backend`：`All checks passed!`；`pytest backend/tests`：11 passed。
+- 仍有 `.pytest_cache` 目录的 Windows 权限警告，不影响测试结果，未静默屏蔽。
+
+### 所有权模型
+
+- 用户实现：`backend/app/db/models/identity.py` 的 `User`、`runs.py` 的 `TaskRun`、`models/__init__.py`。
+- 结构：`users(id UUID 主键, username 唯一且非空, password_hash 非空)`；`task_runs(id UUID 主键, owner_id UUID 非空外键 users.id, goal 非空文本)`；`User.runs` 与 `TaskRun.owner` 通过 `back_populates` 配对，`owner_id` 建索引。
+- 助手完成：6 个模型测试、`migrations/env.py` 模型包导入、迁移生成与执行。
+- 迁移 `93e4c7d6dbe7_create_users_and_task_runs.py` 实际执行成功；`psql` 确认外键 `fk_task_runs_owner_id_users` 和索引 `ix_task_runs_owner_id`；`downgrade -1` 删除两张表，再次 `upgrade head` 恢复。
+
+### 脚本化 CLI（CODI-238）
+
+- 用户实现：`backend/app/agent/model.py`（`ModelReply`、`scripted_model`）、`cli.py`（参数解析、模式分发）、`__main__.py`。
+- 助手完成：3 个 CLI 测试与 import 格式修复。
+- `python -m app.agent "帮我查看 README"` 连续两次均输出 `[mode=scripted] 脚本化模型收到：帮我查看 README`，结果一致。
+- `--mode real` 输出 `[real] 不可用：真实模型模式尚未接入；当前只验证脚本化夹具。`，退出码 2。
+- 测试合计 11 passed：health 2 项、模型 6 项、CLI 3 项。
+
+### 实现者与未验证项
+
+- 用户亲手实现：`User` / `TaskRun` 模型、脚本化模型与 CLI 入口。
+- 助手实现：测试、Alembic 接线、迁移、文档与格式整理。
+- 尚未实现或验证：真实模型接入（CODI-236）、登录会话与 owner 查询过滤、CSRF、前端业务页面。
+- 脚本化模型不计作真实模型验收；本记录只覆盖无模型凭证、无外部模型的本地运行。
